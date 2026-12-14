@@ -1,5 +1,7 @@
 # Disc launcher add-ons
 
+![Trigger caps and the fit tester](images/cover.png)
+
 Add-ons for a CrunchLabs disc launcher. Sizes are in mm.
 
 | Part | Source | Print from |

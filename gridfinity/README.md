@@ -1,5 +1,7 @@
 # Gridfinity bins
 
+![Lightweight bins in several sizes](images/cover.png)
+
 Lightweight bins with hollow feet and a stacking lip, without magnet holes.
 They sit in a laser-cut wood frame (37.5 mm openings, 42 mm pitch) in an Ikea
 Alex drawer.

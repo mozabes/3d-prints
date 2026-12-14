@@ -1,0 +1,10 @@
+.stage {
+  display: grid;
+  place-items: center;
+  block-size: min(65vh, 36rem); /* ygg-allow: the 3D view's own size */
+  touch-action: none;
+}
+
+.main {
+  min-inline-size: 0;
+}
