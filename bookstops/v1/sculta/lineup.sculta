@@ -1,0 +1,7 @@
+units("mm")
+wedge = load("stl/wedge.stl") | move(0, 0, 0) | mat("pla", color=(0.32,0.32,0.34), roughness=0.7)
+steps = load("stl/steps.stl") | move(110, 0, 0) | mat("pla", color=(0.32,0.32,0.34), roughness=0.7)
+quarter = load("stl/quarter.stl") | move(220, 0, 0) | mat("pla", color=(0.32,0.32,0.34), roughness=0.7)
+cove = load("stl/cove.stl") | move(330, 0, 0) | mat("pla", color=(0.32,0.32,0.34), roughness=0.7)
+facet = load("stl/facet.stl") | move(440, 0, 0) | mat("pla", color=(0.32,0.32,0.34), roughness=0.7)
+windows = load("stl/windows.stl") | move(550, 0, 0) | mat("pla", color=(0.32,0.32,0.34), roughness=0.7)

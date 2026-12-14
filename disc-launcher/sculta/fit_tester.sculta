@@ -1,0 +1,13 @@
+units("mm")
+# Fit tester: three trigger-sized slots, marked with 1, 2 and 3 dots
+PITCH = 22.0
+TH = 6.0
+fit_tester = box(3 * PITCH + 4, 14, TH, z0=0)
+  | bevel(vertical, 1.2, segs=3)
+  | cut([box(15.0, 3.1, TH + 2, at=(-PITCH, 1.5, TH / 2)),
+         box(15.2, 3.3, TH + 2, at=(0, 1.5, TH / 2)),
+         box(15.4, 3.5, TH + 2, at=(PITCH, 1.5, TH / 2))])
+  | cut(cyl(0.9, 1.2, segs=24, at=[(-PITCH, -4.2, TH),
+                                   (-1.6, -4.2, TH), (1.6, -4.2, TH),
+                                   (PITCH - 3.2, -4.2, TH), (PITCH, -4.2, TH), (PITCH + 3.2, -4.2, TH)]))
+  | mat("lime", color=(0.3, 0.88, 0.1))

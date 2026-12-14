@@ -1,0 +1,43 @@
+units("mm")
+# Trigger caps that slide over the popsicle-shaped trigger tip, pulled along the stick.
+# X runs along the stick (tip at x=0, launcher toward -X), Y = stick width, Z = thickness.
+SIDE = 2.4
+TOP = 3.0
+BOT = 2.0
+DEPTH = 10.0
+STRAP_L = 26.0
+STRAP_W = 11.0
+RING_R = 6.0
+HOLE_R = 2.4
+M = 48
+
+# D-shaped outline: round end of radius r whose tip is at x=tipx, straight sides back to x=bx
+def dee(r, tipx, bx) = [(tipx - r + r * cos(clamp(i, 0, M) / M * pi - pi / 2) - clamp(i - M, 0, 1) * (tipx - r - bx),
+                         r * sin(clamp(i, 0, M) / M * pi - pi / 2) * (1 - 2 * clamp(i - M - 1, 0, 1))) for i in range(M + 3)]
+
+def cap(sw, st_, n, ox, oy) = extrude2d(dee(sw / 2 + SIDE, SIDE, -DEPTH), -st_ / 2 - BOT, st_ / 2 + TOP)
+  | bevel(top_rim, 1.2, segs=3) | bevel(bottom_rim, 1.2, segs=3)
+  | cut(extrude2d(dee(sw / 2, 0, -DEPTH - 5), -st_ / 2, st_ / 2))
+  | add(box(STRAP_L - DEPTH + 1.5, STRAP_W, TOP, at=(-(STRAP_L + DEPTH - 1.5) / 2, 0, st_ / 2 + TOP / 2)))
+  | add(cyl(RING_R, TOP, segs=64, at=(-STRAP_L, 0, st_ / 2 + TOP / 2)))
+  | cut(cyl(HOLE_R, 20, segs=48, at=(-STRAP_L, 0, 0)))
+  | cut(cyl(0.7, 1.2, segs=24, at=[(-STRAP_L + RING_R + 3.5, (d - (n - 1) / 2) * 2.6, st_ / 2 + TOP) for d in range(n)]))
+  | align_z0(0) | move(ox, oy, 0)
+
+def sled(sw, st_, n, ox, oy) = extrude2d(dee(sw / 2 + SIDE, SIDE, -DEPTH), -st_ / 2 - 1.0, st_ / 2 + TOP)
+  | bevel(top_rim, 1.2, segs=3) | bevel(bottom_rim, 0.5, segs=2)
+  | cut(extrude2d(dee(sw / 2, 0, -DEPTH - 5), -st_ / 2, st_ / 2))
+  | cut(extrude2d(dee(sw / 2 - 0.7, 0, -DEPTH - 5), -st_ / 2 - 3, -st_ / 2 + 0.01))
+  | add(box(STRAP_L - DEPTH + 1.5, STRAP_W, TOP, at=(-(STRAP_L + DEPTH - 1.5) / 2, 0, st_ / 2 + TOP / 2)))
+  | add(cyl(RING_R, TOP, segs=64, at=(-STRAP_L, 0, st_ / 2 + TOP / 2)))
+  | cut(cyl(HOLE_R, 20, segs=48, at=(-STRAP_L, 0, 0)))
+  | cut(cyl(0.7, 1.2, segs=24, at=[(-STRAP_L + RING_R + 3.5, (d - (n - 1) / 2) * 2.6, st_ / 2 + TOP) for d in range(n)]))
+  | align_z0(0) | move(ox, oy, 0)
+
+_lime = (0.3, 0.88, 0.1)
+cap_strap_1dot = cap(15.0, 3.1, 1, 0, 0) | mat("lime", color=_lime)
+cap_strap_2dot = cap(15.2, 3.3, 2, 50, 0) | mat("lime", color=_lime)
+cap_strap_3dot = cap(15.4, 3.5, 3, 100, 0) | mat("lime", color=_lime)
+snap_sled_1dot = sled(15.0, 3.1, 1, 0, -35) | mat("lime", color=_lime)
+snap_sled_2dot = sled(15.2, 3.3, 2, 50, -35) | mat("lime", color=_lime)
+snap_sled_3dot = sled(15.4, 3.5, 3, 100, -35) | mat("lime", color=_lime)

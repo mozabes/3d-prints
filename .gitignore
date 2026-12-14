@@ -1,0 +1,10 @@
+# Blender files and backups: they contain imported third-party meshes
+*.blend
+*.blend[0-9]
+*.blend@
+
+# Other people's models (CrunchLabs disc and holsters) and plates made from them
+disc-launcher/print/disc*.stl
+disc-launcher/print/magazine*.stl
+
+__pycache__/

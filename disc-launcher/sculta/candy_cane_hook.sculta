@@ -1,0 +1,23 @@
+units("mm")
+# Candy-cane string hook: same numbers as the Blender version
+W = 8.0        # bar width
+T = 7.0        # thickness (print height)
+R_IN = 6.35    # 12.7 mm (1/2 in) opening
+L = 80.0       # eyelet centre to start of the curve
+TIP = 7.0
+EYE_R = 8.0
+HOLE_R = 2.75
+Rc = R_IN + W / 2
+
+_shank = box(L, W, T, at=(L / 2, 0, T / 2))
+_curve = pipe(Rc + W / 2, Rc - W / 2, T, segs=64, at=(L, Rc, T / 2))
+  | cut(box(2 * Rc + W + 2, 2 * Rc + W + 2, T + 2, at=(L - (Rc + W / 2 + 1), Rc, T / 2)))
+_tip = box(TIP, W, T, at=(L - TIP / 2, 2 * Rc, T / 2))
+_cap = cyl(W / 2, T, segs=48, at=(L - TIP, 2 * Rc, T / 2))
+_eye = cyl(EYE_R, T, segs=64, at=(0, 0, T / 2))
+
+hook = union([_shank, _curve, _tip, _cap, _eye])
+  | cut(cyl(HOLE_R, T + 4, segs=48, at=(0, 0, T / 2)))
+  | bevel(top_rim, 1.5, segs=3)
+  | bevel(bottom_rim, 1.5, segs=3)
+  | mat("lime", color=(0.3, 0.88, 0.1))

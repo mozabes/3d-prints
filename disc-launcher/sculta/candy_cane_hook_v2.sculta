@@ -1,0 +1,39 @@
+units("mm")
+# Candy-cane string hook, swept version: a rounded-rectangle cross-section
+# slid along the hook's centreline, so every edge comes out rounded.
+W = 8.0        # bar width
+T = 7.0        # thickness (print height)
+R_IN = 6.35    # 12.7 mm (1/2 in) opening
+L = 80.0       # eyelet centre to start of the curve
+TIP = 7.0
+EYE_R = 8.0
+HOLE_R = 2.75
+RND = 1.5      # edge rounding
+Rc = R_IN + W / 2
+K = 8          # points per rounded corner
+s2 = sqrt(2) / 2
+
+# rounded rectangle, W wide (profile x) by T tall (profile y)
+def qa(i) = floor(i / K) * pi / 2 + pi / 4
+_prof = [((W / 2 - RND) * cos(qa(i)) / abs(cos(qa(i))) + RND * cos(floor(i / K) * pi / 2 + (i % K) / (K - 1) * pi / 2),
+          (T / 2 - RND) * sin(qa(i)) / abs(sin(qa(i))) + RND * sin(floor(i / K) * pi / 2 + (i % K) / (K - 1) * pi / 2))
+         for i in range(4 * K)]
+
+# centreline as one formula of distance travelled d: straight shank (0..L),
+# exact half circle of radius Rc, then the straight tip
+ARC = pi * Rc
+TOTAL = L + ARC + TIP
+N = 160
+def sh(d) = clamp(d, 0, L)
+def an(d) = clamp(d - L, 0, ARC) / Rc
+def tp(d) = clamp(d - L - ARC, 0, TIP)
+_path = [(sh(TOTAL * i / N) + Rc * sin(an(TOTAL * i / N)) - tp(TOTAL * i / N), Rc * (1 - cos(an(TOTAL * i / N))), T / 2) for i in range(N + 1)]
+
+_bar = sweep(_prof, _path)
+_tipcap = sphere(W / 2, segs=32) | scale(1, 1, T / W) | move(L - TIP, 2 * Rc, T / 2)
+_eye = cyl(EYE_R, T, segs=64, at=(0, 0, T / 2)) | bevel(top_rim, RND, segs=3) | bevel(bottom_rim, RND, segs=3)
+
+hook = union([_bar, _tipcap, _eye])
+  | cut(cyl(HOLE_R, T + 4, segs=48, at=(0, 0, T / 2)))
+  | mat("lime", color=(0.3, 0.88, 0.1))
+section(hook, 3.5)
