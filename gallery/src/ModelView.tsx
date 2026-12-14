@@ -1,4 +1,4 @@
-import { Bounds, Grid as Floor, OrbitControls } from '@react-three/drei';
+import { Grid as Floor, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { Button, Card, DescriptionList, ErrorState, Spinner, Stack, Text } from '@mozabes/ygg-ui';
 import { useEffect, useState } from 'react';
@@ -15,6 +15,8 @@ const FILAMENTS = [
   { name: 'White', hex: '#e8e6df' },
   { name: 'Black', hex: '#2b2d31' },
 ];
+
+const FOV = 35;
 
 function useStl(url: string) {
   const [state, setState] = useState<{ geometry?: BufferGeometry; size?: Vector3; error?: boolean }>({});
@@ -50,7 +52,11 @@ export default function ModelView({ model, url }: { model: Model; url: string })
 
   if (error) return <ErrorState title="Couldn't load this model" description={fileName(model.path)} />;
 
+  // Frame the model's bounding sphere, so it fits from any angle.
   const radius = size ? size.length() / 2 : 1;
+  const middle = size ? size.z / 2 : 0;
+  const distance = (radius / Math.sin((FOV / 2) * (Math.PI / 180))) * 1.05;
+  const from = new Vector3(2, -3, 2.2).setLength(distance);
   return (
     <Stack gap="large">
       <Card image={
@@ -59,18 +65,16 @@ export default function ModelView({ model, url }: { model: Model; url: string })
             <Canvas
               key={`${url}-${view}`}
               frameloop="demand"
-              camera={{ fov: 35, up: [0, 0, 1], position: [radius * 2, -radius * 3, radius * 2.2], near: radius / 50, far: radius * 50 }}
+              camera={{ fov: FOV, up: [0, 0, 1], position: [from.x, from.y, from.z + middle], near: radius / 50, far: radius * 50 }}
               aria-label={`3D view of ${fileName(model.path)}. Drag to rotate, scroll to zoom.`}
             >
               <hemisphereLight args={['#ffffff', '#444444', 1.6]} position={[0, 0, 1]} />
               <directionalLight position={[1, -2, 3]} intensity={1.6} />
-              <Bounds fit clip margin={1.15}>
-                <mesh geometry={geometry}>
-                  <meshStandardMaterial color={filament.hex} roughness={0.6} />
-                </mesh>
-              </Bounds>
+              <mesh geometry={geometry}>
+                <meshStandardMaterial color={filament.hex} roughness={0.6} />
+              </mesh>
               <Floor rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.05]} infiniteGrid cellSize={10} sectionSize={50} cellColor="#8a8f98" sectionColor="#8a8f98" fadeDistance={radius * 10} />
-              <OrbitControls makeDefault />
+              <OrbitControls makeDefault target={[0, 0, middle]} />
             </Canvas>
           ) : (
             <Spinner label="Loading model" />
