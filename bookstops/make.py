@@ -8,7 +8,7 @@ Books lean on the flat face at x = 0. Each design is a side profile in (x, z),
 the face you see from the front of the shelf, extruded across the shelf depth
 (y). Both side faces carry the same engraving, so one model works at either end
 of a row: turn it around. Two 30 mm disc magnets sit in pockets open on the
-bottom, near the book face, touching the steel directly.
+bottom on the base diagonal, touching the steel directly.
 
 Renders show black PLA with the grooves in suggested paint colours.
 
@@ -28,10 +28,11 @@ SCULTA = os.environ.get("SCULTA", str(Path.home() / "Work/sculta/target/release/
 
 W = 100        # across the shelf depth (y)
 MAG_D = 30.0   # magnet diameter
-MAG_T = 3.0    # magnet thickness: MEASURE YOURS
+MAG_T = 3.0    # magnet thickness (measured)
 FIT = 0.5      # extra diameter so the magnet presses in (glue it)
-MAG_X = 21     # pocket centres: close to the book face for the longest lever
-MAG_Y = 26     #   against tipping, spread across the depth
+MAG_WALL = 4.0 # plastic between a pocket and the outside
+# Magnets sit on the base diagonal: one near the book face at the front, one at
+# the back far corner, so the hold is spread in both directions.
 GW = 1.6       # groove width: a fine paint pen fills it in one pass
 GD = 1.0       # groove depth
 EDGE = 4.0     # no engraving closer than this to an edge
@@ -192,10 +193,12 @@ def script(name):
             for z0, z1 in [(W / 2 - GD, W / 2 + 1), (-W / 2 - 1, -W / 2 + GD)]:
                 cutters.append(f'  {extrude(p, z0, z1)} | rot(90, 0, 0) | mat("paint{k}", color={c}),')
     r = (MAG_D + FIT) / 2
+    x0, _, x1, _ = outline.intersection(box(-1, -1, 999, 0.5)).bounds
+    mx0, mx1, my = x0 + r + MAG_WALL, x1 - r - MAG_WALL, W / 2 - r - MAG_WALL
     lines += [
         f"bookstop = {extrude(outline, -W / 2, W / 2)} | rot(90, 0, 0)",
         '  | mat("pla", color=(0.07, 0.07, 0.08), roughness=0.6)',
-        f"  | cut(cyl({r}, {2 * MAG_T + 0.2}, segs=128), at=[({MAG_X}, {-MAG_Y}, 0), ({MAG_X}, {MAG_Y}, 0)])",
+        f"  | cut(cyl({r}, {2 * MAG_T + 0.2}, segs=128), at=[({mx0:.2f}, {-my:.2f}, 0), ({mx1:.2f}, {my:.2f}, 0)])",
         "  | cut([", *cutters, "  ])",
         f"section(bookstop, {MAG_T / 2})",
         "",
