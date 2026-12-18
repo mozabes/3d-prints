@@ -4,7 +4,7 @@ Things I print on an Elegoo Centauri Carbon. Models are mostly generated from
 code with [Sculta](https://github.com/wrong-nebula/sculta), so each project
 keeps its sources next to the STLs, ready to print.
 
-Browse them in 3D at **<https://mozabes.github.io/3d-prints/>**.
+Browse them in 3D at **<https://3d-prints.mikeobrien.io/>**.
 
 ## Projects
 
