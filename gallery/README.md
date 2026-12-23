@@ -1,6 +1,6 @@
 # Gallery
 
-The site at <https://3d-prints.mikeobrien.io/>: a file explorer for every
+The site at <https://mikeobrien.io/3d-prints/>: a file explorer for every
 project, its README and images, and each STL in 3D. React, react-three-fiber
 and ygg-ui.
 
